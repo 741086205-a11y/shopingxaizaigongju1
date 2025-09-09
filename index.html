@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>去水印视频下载工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 90%;
+            max-width: 800px;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .auth-section {
+            margin-bottom: 30px;
+        }
+
+        .main-section {
+            display: none;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+        }
+
+        .result-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-item p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(40, 167, 69, 0.3);
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .download-buttons {
+                flex-direction: column;
+            }
+
+            .download-btn {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 去水印视频下载</h1>
+            <p>支持抖音、快手等平台视频无水印下载</p>
+        </div>
+
+        <!-- 密码验证区域 -->
+        <div class="auth-section" id="authSection">
+            <div class="input-group">
+                <label for="password">请输入访问密码：</label>
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+            <button class="btn" onclick="checkPassword()">验证密码</button>
+            <div class="error-message" id="authError"></div>
+        </div>
+
+        <!-- 主功能区域 -->
+        <div class="main-section" id="mainSection">
+            <div class="input-group">
+                <label for="videoLink">粘贴分享链接：</label>
+                <textarea id="videoLink" placeholder="请粘贴视频分享链接，例如：https://v.douyin.com/pCJYrz8S1yQ/，复制此链接，打开Dou音搜索，直接观看视频！"></textarea>
+            </div>
+            
+            <button class="btn" id="parseBtn" onclick="parseVideo()">🔍 开始解析</button>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>正在解析中，请稍候...</p>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+            
+            <!-- 解析结果展示区域 -->
+            <div class="result-section" id="resultSection">
+                <div class="result-item">
+                    <h3>📝 视频标题</h3>
+                    <p id="videoTitle"></p>
+                </div>
+                
+                <div class="result-item">
+                    <h3>🖼️ 封面预览</h3>
+                    <img id="videoCover" class="preview-image" alt="视频封面">
+                </div>
+                
+                <div class="download-buttons">
+                    <button class="download-btn" id="downloadVideo" onclick="downloadFile('video')">📹 下载视频</button>
+                    <button class="download-btn" id="downloadCover" onclick="downloadFile('cover')">🖼️ 下载封面</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentVideoData = null;
+        const API_KEY = 'a878baf48717485a8938fc1d02b00bd7';
+        const API_BASE_URL = 'https://api.guijianpan.com/waterRemoveDetail/xxmQsyByAk';
+
+        // 密码验证
+        function checkPassword() {
+            const password = document.getElementById('password').value;
+            const authError = document.getElementById('authError');
+            
+            if (password === '123456') {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('mainSection').style.display = 'block';
+                showMessage('success', '验证成功！欢迎使用视频下载工具');
+            } else {
+                authError.textContent = '密码错误，请重新输入';
+                authError.style.display = 'block';
+            }
+        }
+
+        // 提取链接的正则表达式
+        function extractUrl(text) {
+            const urlRegex = /https?:\/\/[^\s]+/g;
+            const matches = text.match(urlRegex);
+            return matches ? matches[0] : null;
+        }
+
+        // 显示消息
+        function showMessage(type, message) {
+            const errorEl = document.getElementById('errorMessage');
+            const successEl = document.getElementById('successMessage');
+            
+            // 隐藏所有消息
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+            
+            if (type === 'error') {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+            } else if (type === 'success') {
+                successEl.textContent = message;
+                successEl.style.display = 'block';
+            }
+        }
+
+        // 解析视频
+        async function parseVideo() {
+            const videoLinkInput = document.getElementById('videoLink');
+            const parseBtn = document.getElementById('parseBtn');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('resultSection');
+            
+            const inputText = videoLinkInput.value.trim();
+            
+            if (!inputText) {
+                showMessage('error', '请输入视频分享链接');
+                return;
+            }
+            
+            // 提取URL
+            const extractedUrl = extractUrl(inputText);
+            if (!extractedUrl) {
+                showMessage('error', '未找到有效的链接，请检查输入内容');
+                return;
+            }
+            
+            // 显示加载状态
+            parseBtn.disabled = true;
+            loading.style.display = 'block';
+            resultSection.style.display = 'none';
+            showMessage('', '');
+            
+            try {
+                const apiUrl = `${API_BASE_URL}?ak=${API_KEY}&link=${encodeURIComponent(extractedUrl)}`;
+                
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                if (data.code === '10000' && data.content && data.content.success) {
+                    currentVideoData = data.content;
+                    displayResult(data.content);
+                    showMessage('success', '解析成功！');
+                } else {
+                    showMessage('error', data.msg || '解析失败，请检查链接是否正确');
+                }
+            } catch (error) {
+                console.error('解析错误:', error);
+                showMessage('error', '网络错误，请稍后重试');
+            } finally {
+                parseBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+
+        // 显示解析结果
+        function displayResult(data) {
+            const resultSection = document.getElementById('resultSection');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoCover = document.getElementById('videoCover');
+            
+            videoTitle.textContent = data.title || '暂无标题';
+            
+            if (data.cover) {
+                videoCover.src = data.cover;
+                videoCover.style.display = 'block';
+            } else {
+                videoCover.style.display = 'none';
+            }
+            
+            resultSection.style.display = 'block';
+        }
+
+        // 下载文件
+        async function downloadFile(type) {
+            if (!currentVideoData) {
+                showMessage('error', '没有可下载的内容');
+                return;
+            }
+            
+            let url, filename;
+            
+            if (type === 'video') {
+                url = currentVideoData.url;
+                filename = `video_${Date.now()}.mp4`;
+            } else if (type === 'cover') {
+                url = currentVideoData.cover;
+                filename = `cover_${Date.now()}.jpg`;
+            }
+            
+            if (!url) {
+                showMessage('error', `没有找到${type === 'video' ? '视频' : '封面'}链接`);
+                return;
+            }
+            
+            try {
+                // 创建一个临时的a标签来触发下载
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showMessage('success', `开始下载${type === 'video' ? '视频' : '封面'}`);
+            } catch (error) {
+                console.error('下载错误:', error);
+                showMessage('error', '下载失败，请稍后重试');
+            }
+        }
+
+        // 回车键触发解析
+        document.getElementById('videoLink').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                parseVideo();
+            }
+        });
+
+        // 回车键触发密码验证
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkPassword();
+            }
+        });
+    </script>
+</body>
+</html>
